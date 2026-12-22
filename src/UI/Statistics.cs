@@ -8,17 +8,6 @@ namespace KickDesk
 {
     internal partial class Desktop
     {
-        internal static int TestCode(Board hardware, int pos)
-        {
-            int layer = hardware.Mode * 4;
-            int code = hardware.Source.Get(layer, pos);
-            // The stock Mac function row sends standard F keys while Fn is held.
-            if (layer == 0 && pos >= 1 && pos <= 12 && code == Profile.Key(hardware.Factory, 0, pos) &&
-                hardware.Source.Get(1, pos) == 57 + pos)
-                return 57 + pos;
-            return code;
-        }
-
         internal Window StatsWindow(Dictionary<int, TestKeyCounts> counts)
         {
             var c = new Canvas();

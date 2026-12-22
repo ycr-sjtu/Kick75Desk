@@ -1,12 +1,14 @@
 # Kick75 Desk
 
-NuPhy Kick75 IO 的非官方 Windows 桌面客户端。通过 USB 读写键盘配置，支持 Windows 和 Mac 两套板载布局。程序在本机运行，无需安装、登录或常驻驱动。
+NuPhy Kick75 IO 的非官方桌面客户端。通过 USB 读写键盘配置，支持 Windows 和 Mac 两套板载布局。程序在本机运行，无需登录。
+
+**Ubuntu 24.04 LTS 用户**请看 [Ubuntu 桌面版预览与安装指南](ubuntu/README.md)。提供 Intel / AMD 64 位的 `.deb` 安装包，支持板载配置与前台按键测试。Ubuntu 实机验证尚未完成。
 
 [使用指南](docs/guide.md) · [2.7.0 发布说明](docs/releases/v2.7.0.md) · [构建与发布](docs/development.md) · [MIT 许可证](LICENSE)
 
 ![Kick75 Desk 主键位图，显示 Windows 布局与旋钮控制](docs/images/keymap.png)
 
-## 下载与连接
+## Windows 版下载与连接
 
 在仓库的 **Releases** 中选择一个版本。首次使用推荐下载 `Kick75Desk-版本号-portable.zip`，解压后运行 `Kick75Desk.exe`。已有配色和说明时也可直接下载单文件 EXE。两个版本包含同一程序。
 
@@ -23,7 +25,7 @@ NuPhy Kick75 IO 的非官方 Windows 桌面客户端。通过 USB 读写键盘�
 
 **Windows 上空格两侧的 Alt 发出 Win 键时**，先检查键盘背面的 Mac / Win 开关。拨到 Win 后点击右上角刷新。软件内的模式选择只切换编辑对象。
 
-## 功能
+## Windows 版功能
 
 - **键位与旋钮**　两套系统配置各 4 层，支持组合键、媒体键、宏绑定、多击、切换与双键互斥。
 - **灯光**　主背光、80 键逐键配色和侧灯共用一个页面。支持拖动涂色、取色、渐变、撤销与重做。

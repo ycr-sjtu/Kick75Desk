@@ -450,50 +450,6 @@ namespace KickDesk
             });
         }
 
-        string Description(Edit e, Profile p)
-        {
-            if (e.Command == 0xb3)
-                return Advanced.Summary(p, e.Offset / 736, p.Get(e.Offset / 184, e.Offset / 2 % 92));
-            if (e.Command == 0xc3)
-            {
-                int m = e.Offset / 2048;
-                var lens = Enumerable.Range(0, 32).Select(i => Macros.Get(p, m, i).Count).ToArray();
-                return lens.Count(x => x > 0) + " 个宏   ·   " + lens.Sum() + " 个动作";
-            }
-            if (e.Command == 0xd8)
-                return p.PixelMode < 0
-                           ? "常规灯效"
-                           : "80 个按键  ·  " +
-                                 Enumerable.Range(0, 80).Select(i => UI.Hex(p.Pixels, i * 3)).Distinct().Count() +
-                                 " 种颜色";
-            if (e.Command == 0xe2)
-            {
-                int i = Extended.Settings + e.Mode * 4;
-                return "防抖档 " + p.Extra[i] + "  ·  锁定 " +
-                       string.Join(" ", new[] { "Win", "Alt+F4", "Alt+Tab" }
-                                            .Where((x, k) => p.Extra[i + k + 1] == 1)
-                                            .DefaultIfEmpty("无"));
-            }
-            if (e.Command == 0xb6 || e.Command == 0xb9 || e.Command == 0xbc)
-            {
-                int slot = e.Offset / e.Data.Length;
-                return Advanced.Summary(p, slot / 32,
-                                        (e.Command == 0xb6   ? 0x7f00
-                                         : e.Command == 0xb9 ? 0x7f40
-                                                             : 0x7f80) +
-                                            slot % 32);
-            }
-            if (e.Command == 0xf5)
-                return (p.Sleep[0] == 1 ? "开启" : "关闭") + "  ·  " + p.Sleep[1] + " / " + p.Sleep[2] + " 分钟";
-            int a = e.Mode * 17 + (e.Offset >= 9 ? 9 : 0);
-            var names = e.Offset >= 9 ? Mapping.SideEffects : Mapping.MainEffects;
-            int r = a + (e.Offset >= 9 ? 5 : 6);
-            byte[] l = p.Lights;
-            return (l[a] < names.Length ? names[l[a]] : "自定义") + " " + l[a + 1] + "%  ·  速度 " + (5 - l[a + 2]) +
-                   "  " + UI.Hex(l, r) + (l[r - 2] == 1 ? " RGB" : " 单色") +
-                   (e.Offset < 9 ? (l[a + 3] == 1 ? " 反向" : " 正向") : "");
-        }
-
         bool Review()
         {
             return ReviewWindow().ShowDialog() == true;

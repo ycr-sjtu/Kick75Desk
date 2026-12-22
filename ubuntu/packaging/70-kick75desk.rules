@@ -1,0 +1,3 @@
+# Device and interface attributes live on separate USB ancestors.
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="19f5", ATTRS{idProduct}=="1026", ENV{.KICK75_DESK}="1"
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ENV{.KICK75_DESK}=="1", ATTRS{bInterfaceNumber}=="03", TAG+="uaccess"

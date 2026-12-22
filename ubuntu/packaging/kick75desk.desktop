@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kick75 Desk
+Comment=Configure NuPhy Kick75 IO keyboards
+Comment[zh_CN]=配置 NuPhy Kick75 IO 的键位、宏与灯光
+Exec=kick75desk
+Icon=kick75desk
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=NuPhy;Kick75;Keyboard;RGB;
+StartupWMClass=Kick75Desk

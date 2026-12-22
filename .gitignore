@@ -7,6 +7,12 @@
 *.k75rgb
 !/assets/palettes/*.k75rgb
 *.json
+!ubuntu/packages.lock.json
+!ubuntu/tests/packages.lock.json
+.avalonia-build-tasks/
+*.deb
+*.tar.gz
+**/__pycache__/
 *.log
 *.pcap*
 *.bin

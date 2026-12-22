@@ -1,8 +1,10 @@
 using System;
 using System.Linq;
+#if !AVALONIA
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+#endif
 
 namespace KickDesk
 {
@@ -131,7 +133,7 @@ namespace KickDesk
                 string hex = palette[i];
                 var b = UI.Btn("", () => select(UI.B(hex).Color), hex, UI.Ink,
                                hex == UI.Hex(colors, rgb) && !rainbow ? UI.Ink : UI.Line);
-                b.ToolTip = hex;
+                UI.Tip(b, hex);
                 UI.At(right, b, 24 + i % 6 * 64, 255 + i / 6 * 54, 53, 43).IsEnabled = canColor;
             }
             UI.At(right, UI.Btn(UI.Hex(colors, rgb) + "    选择颜色", () => {

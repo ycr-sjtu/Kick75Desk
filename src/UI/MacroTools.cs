@@ -1,7 +1,9 @@
 using System;
 using System.IO;
+#if !AVALONIA
 using System.Windows;
 using System.Windows.Controls;
+#endif
 using System.Linq;
 using System.Collections.Generic;
 
@@ -141,7 +143,7 @@ namespace KickDesk
                 }
                 catch (Exception e)
                 {
-                    MessageBox.Show(w, e.Message);
+                    UI.Alert(w, e.Message);
                 }
             }, UI.Teal, UI.Paper, null), 545, 391, 149, 40);
             return w;
@@ -179,7 +181,7 @@ namespace KickDesk
                 }
                 catch (Exception e)
                 {
-                    MessageBox.Show(w, e.Message);
+                    UI.Alert(w, e.Message);
                 }
             };
             var bind = UI.At(c, UI.Btn("绑定所选键", () => update(false), UI.Ink, UI.Paper, null), 480, 294, 232, 42);

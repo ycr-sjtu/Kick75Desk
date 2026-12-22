@@ -33,7 +33,7 @@
     <Reference Include="PresentationFramework" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="*.cs;Properties\*.cs;Configuration\*.cs;Device\*.cs;Input\*.cs;UI\*.cs" />
+    <Compile Include="*.cs;Properties\*.cs;Configuration\*.cs;Device\*.cs;Input\*.cs;Shared\*.cs;UI\*.cs" />
     <None Include="App.manifest" />
     <EmbeddedResource Include="..\LICENSE">
       <Link>LICENSE</Link>

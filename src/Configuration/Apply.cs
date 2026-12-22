@@ -16,8 +16,11 @@ namespace KickDesk
         public static string BackupDir
         {
             get {
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                                    "Kick75Desk", "Backups");
+                string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
+                                                        Environment.SpecialFolderOption.DoNotVerify);
+                if (string.IsNullOrEmpty(root))
+                    throw new IOException("无法定位当前用户的数据目录。");
+                return Path.Combine(root, "Kick75Desk", "Backups");
             }
         }
 

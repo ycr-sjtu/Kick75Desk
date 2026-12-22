@@ -1,6 +1,8 @@
 using System;
+#if !AVALONIA
 using System.Windows;
 using System.Windows.Controls;
+#endif
 
 namespace KickDesk
 {
@@ -14,7 +16,10 @@ namespace KickDesk
             t.TextAlignment = TextAlignment.Right;
             var s = UI.At(c,
                           new Slider { Minimum = min, Maximum = max, TickFrequency = 1, SmallChange = 1,
-                                       LargeChange = 1, IsSnapToTickEnabled = true, IsMoveToPointEnabled = true,
+                                       LargeChange = 1, IsSnapToTickEnabled = true,
+#if !AVALONIA
+                                       IsMoveToPointEnabled = true,
+#endif
                                        Value = value, Foreground = UI.B(UI.Teal) },
                           x, y + 37, w, 27);
             s.ValueChanged += delegate

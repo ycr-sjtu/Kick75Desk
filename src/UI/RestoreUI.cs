@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
+#if !AVALONIA
 using System.Windows;
 using System.Windows.Controls;
+#endif
 
 namespace KickDesk
 {
@@ -12,7 +14,7 @@ namespace KickDesk
             var c = new Canvas();
             var w = UI.Dialog(this, "选择要恢复的内容", c, 770, 522);
             UI.At(c, UI.Text("分项恢复", 23, UI.Ink, true), 24, 17);
-            UI.At(c, UI.Text(name, 14, UI.Muted), 155, 25, 584).ToolTip = name;
+            UI.Tip(UI.At(c, UI.Text(name, 14, UI.Muted), 155, 25, 584), name);
             UI.At(c, UI.Text("勾选项将替换相应草稿，其他改动保留。加入草稿后还需核对并写入键盘。", 14, UI.Muted), 25,
                   62, 721);
             Parts[] flags = { Parts.WinKeys,   Parts.WinMacros,   Parts.WinSettings, Parts.MacKeys,
@@ -35,7 +37,7 @@ namespace KickDesk
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(w, ex.Message);
+                    UI.Alert(w, ex.Message);
                 }
             }, UI.Teal, UI.Paper, null), 592, 452, 151, 44);
             for (int col = 0; col <= 1; col++)

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);AVALONIA</DefineConstants>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Kick75Desk</AssemblyName>
+    <RootNamespace>KickDesk</RootNamespace>
+    <Version>2.7.0-ubuntu.1</Version>
+    <Product>Kick75 Desk</Product>
+    <ApplicationIcon>../assets/Kick75Desk.ico</ApplicationIcon>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <Compile Include="../src/Configuration/*.cs" Link="Configuration/%(Filename)%(Extension)" />
+    <Compile Include="../src/Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="../src/Device/Protocol.cs;../src/Device/Extended.cs" Link="Device/%(Filename)%(Extension)" />
+    <Compile Include="../src/Input/Tester.cs;../src/Input/MapCheck.cs;../src/Input/Recording.cs" Link="Input/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../assets/Kick75Desk.ico" LogicalName="Kick75Desk.ico" />
+    <Content Include="../assets/palettes/*.k75rgb" Link="palettes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../src/UI/AdvancedUI.cs" Link="UI/AdvancedUI.cs" />
+    <Compile Include="../src/UI/Lighting.cs" Link="UI/Lighting.cs" />
+    <Compile Include="../src/UI/Settings.cs" Link="UI/Settings.cs" />
+    <Compile Include="../src/UI/Gradient.cs" Link="UI/Gradient.cs" />
+    <Compile Include="../src/UI/RestoreUI.cs" Link="UI/RestoreUI.cs" />
+    <Compile Include="../src/UI/MacroTools.cs" Link="UI/MacroTools.cs" />
+    <Compile Remove="tests/**/*.cs" />
+    <Compile Include="../src/Input/WindowsKeys.cs" Link="Input/LogicalKeys.cs" />
+  </ItemGroup>
+</Project>

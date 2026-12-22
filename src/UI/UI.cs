@@ -10,6 +10,16 @@ namespace KickDesk
 {
     internal static class UI
     {
+        internal static void Alert(Window owner, string message)
+        {
+            MessageBox.Show(owner, message);
+        }
+
+        internal static void Tip(FrameworkElement control, string text)
+        {
+            control.ToolTip = text;
+        }
+
         public const string Ink = "#172F32", Muted = "#54696B", Line = "#DBE3E2", Bg = "#F3F6F5", Paper = "#FFFFFF",
                             Teal = "#006B5F", Mint = "#B1EFD9", Orange = "#FF7148";
 

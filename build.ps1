@@ -25,7 +25,7 @@ try {
         $options += "/r:$runtime\WPF\$name.dll"
     }
     # Keep IDE-generated files in obj and bin out of the source list.
-    $folders = 'src','src\Configuration','src\Device','src\Input','src\Properties','src\UI'
+    $folders = 'src','src\Configuration','src\Device','src\Input','src\Properties','src\Shared','src\UI'
     $sources = @(Get-ChildItem -LiteralPath $folders -File -Filter '*.cs' |
         Sort-Object FullName | ForEach-Object { $_.FullName })
 

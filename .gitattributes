@@ -4,3 +4,5 @@
 *.k75rgb binary
 *.ico binary
 *.png binary
+*.sh text eol=lf
+*.rules text eol=lf

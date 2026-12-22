@@ -24,16 +24,6 @@ namespace KickDesk
             return box;
         }
 
-        List<string> Bound(int slot)
-        {
-            var bindings = new List<string>();
-            for (int l = mode * 4; l < mode * 4 + 4; l++)
-                for (int i = 0; i < 92; i++)
-                    if (draft.Get(l, i) == 0x7700 + slot)
-                        bindings.Add(Mapping.Layers[l % 4] + " / " + Mapping.Position(board, i, mode));
-            return bindings;
-        }
-
         void DrawMacros()
         {
             ModeSelect(body, 0, 0);

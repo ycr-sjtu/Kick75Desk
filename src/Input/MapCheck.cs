@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Input;
 
 namespace KickDesk
 {
     // An output is credited to a position only after receiving both edges.
-    internal sealed class MapCheck
+    internal sealed partial class MapCheck
     {
         internal readonly Board Hardware;
         internal readonly bool FactoryOnly;
@@ -62,44 +61,6 @@ namespace KickDesk
                       !positions.ContainsKey(73);
             if (FnCheck)
                 positions[73] = new[] { 86 };
-        }
-
-        internal static int FromKey(Key key)
-        {
-            switch (key)
-            {
-                case Key.VolumeMute:
-                    return 168;
-                case Key.VolumeUp:
-                    return 169;
-                case Key.VolumeDown:
-                    return 170;
-                case Key.MediaNextTrack:
-                    return 171;
-                case Key.MediaPreviousTrack:
-                    return 172;
-                case Key.MediaStop:
-                    return 173;
-                case Key.MediaPlayPause:
-                    return 174;
-                default:
-                    return Recording.Code(key);
-            }
-        }
-
-        internal static int FromRaw(int vk, int scan, bool extended)
-        {
-            if (vk == 16)
-                return scan == 0x36 ? 229 : 225;
-            if (vk == 17)
-                return extended ? 228 : 224;
-            if (vk == 18)
-                return extended ? 230 : 226;
-            if (vk == 13 && extended)
-                return 88;
-            if (vk <= 0 || vk >= 255)
-                return 0;
-            return FromKey(KeyInterop.KeyFromVirtualKey(vk));
         }
 
         internal bool Input(int k, bool down, int time, bool repeat = false)

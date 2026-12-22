@@ -7,14 +7,20 @@
 | `src/Device` | USB HID 接口、通信协议、扩展数据、蓝牙状态 |
 | `src/Configuration` | 配置模型、按键映射、板载宏、写入校验、离线合并和恢复 |
 | `src/Input` | 宏录制、按键统计、Windows 热键和本机播放 |
-| `src/UI` | WPF 主窗口、各功能页和对话框 |
+| `src/Shared` | 两端共用的键位图、赋值逻辑与变更说明 |
+| `src/UI` | WPF 主窗口和对话框，部分视图也由 Ubuntu 版编译 |
+| `ubuntu` | Avalonia 桌面客户端、Linux hidraw、打包脚本和无窗口测试 |
 | `src/Properties/AssemblyInfo.cs` | 应用版本和程序集信息 |
 | `assets` | 应用图标、公开配色和打包清单 |
 | `tests` | 模拟设备、协议与回滚测试、输入与导航检查、离屏渲染 |
 | `tools` | 图标生成工具和发布打包脚本 |
 | `build`、`dist` | 本地生成物，Git 忽略 |
 
-## 开发
+## Ubuntu 开发与打包
+
+参见 [Ubuntu 构建指南](../ubuntu/README.md)。Ubuntu 项目直接编译共用配置、协议与部分视图，在编译时定义 `AVALONIA`。修改共用文件后应同时运行两个平台的测试。Ubuntu 工作流会保存单独的安装包与校验文件，现有 Windows 标签发布流程保持独立。
+
+## Windows 开发
 
 命令行构建使用 64 位 Windows 上的 .NET Framework 4.x 编译器和 WPF，无需还原 NuGet 包。可用 Windows PowerShell 5.1 或 PowerShell 7。若使用 Visual Studio，请安装 .NET Framework 4.7.1 目标包并打开 `src/Kick75Desk.csproj`。
 

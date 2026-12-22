@@ -1,8 +1,10 @@
 using System;
 using System.Linq;
+#if !AVALONIA
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+#endif
 using System.IO;
 
 namespace KickDesk
@@ -64,7 +66,7 @@ namespace KickDesk
                     double px = 16 + 44.4 * k.Item2, py = 14 + 38.5 * k.Item3;
                     string hex = led < 0 ? "#486267" : UI.Hex(frame, led * 3);
                     var tile = UI.At(cols, UI.Box(hex, led < 0 ? 16 : 6, "#547174"), px, py, 44.4 * k.Item4 - 4, 34);
-                    tile.ToolTip = led < 0 ? "旋钮" : Mapping.Position(board, k.Item1) + "    " + hex;
+                    UI.Tip(tile, led < 0 ? "旋钮" : Mapping.Position(board, k.Item1) + "    " + hex);
                 }
             };
             Action render = null;
@@ -89,19 +91,19 @@ namespace KickDesk
                 });
                 Action<Color, bool> endpoint = (color, first) =>
                 {
-                    string hex = color.ToString().Remove(1, 2);
+                    string hex = string.Format("#{0:X2}{1:X2}{2:X2}", color.R, color.G, color.B);
                     var fg = color.R * .299 + color.G * .587 + color.B * .114 > 135 ? UI.Ink : UI.Paper;
                     UI.At(picks, UI.Btn((first ? "起点  " : "终点  ") + hex, () => pick(first), hex, fg, null),
                           first ? 0 : 212, 0, 150, 42);
                 };
                 endpoint(ink, true);
                 endpoint(other, false);
-                UI.At(picks, UI.Btn("⇄", () => {
+                UI.Tip(UI.At(picks, UI.Btn("⇄", () => {
                       var swap = ink;
                       ink = other;
                       other = swap;
                       render();
-                  }), 159, 0, 44, 42).ToolTip = "交换颜色";
+                  }), 159, 0, 44, 42), "交换颜色");
                 paint();
             };
             Range(c, "色值强度", 406, 350, 365, 1, 100, level, " %", n => {

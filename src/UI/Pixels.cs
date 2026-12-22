@@ -11,7 +11,6 @@ namespace KickDesk
 {
     internal partial class Desktop
     {
-        internal static readonly int[] ByLed = Layout().Select(x => x.Item1).Where(p => p != 74).ToArray();
         readonly Stack<Profile> paintHistory = new Stack<Profile>(), paintFuture = new Stack<Profile>();
 
         void ResetPaint()

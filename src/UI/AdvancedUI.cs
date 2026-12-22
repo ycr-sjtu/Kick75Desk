@@ -1,6 +1,8 @@
 using System;
+#if !AVALONIA
 using System.Windows;
 using System.Windows.Controls;
+#endif
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -236,28 +238,10 @@ namespace KickDesk
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(w, ex.Message);
+                    UI.Alert(w, ex.Message);
                 }
             }, UI.Teal, UI.Paper, null), 590, 437, 150, 43);
             return w;
-        }
-
-        void Assign(int pos, int code)
-        {
-            int old = draft.Get(Current, pos);
-            if (old >= 0x7f00 && old <= 0x7f1f && old != code)
-            {
-                int partner = draft.Extra[Advanced.Addr(mode, old) + 2];
-                if (partner < 32 && partner != (old & 31))
-                {
-                    int other = 0x7f00 + partner, addr = Advanced.Addr(mode, other);
-                    if (draft.Extra[addr + 2] == (old & 31) && Advanced.Simple(Advanced.Word(draft.Extra, addr)))
-                        for (int i = 0; i < 92; i++)
-                            if (draft.Get(Current, i) == other)
-                                draft.Set(Current, i, Advanced.Word(draft.Extra, addr));
-                }
-            }
-            draft.Set(Current, pos, code);
         }
     }
 }

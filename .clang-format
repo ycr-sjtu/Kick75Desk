@@ -1,0 +1,7 @@
+BasedOnStyle: Microsoft
+Language: CSharp
+NamespaceIndentation: All
+ColumnLimit: 118
+AllowShortFunctionsOnASingleLine: Empty
+SortIncludes: false
+IndentCaseLabels: true

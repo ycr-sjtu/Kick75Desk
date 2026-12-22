@@ -1,0 +1,40 @@
+name: Draft release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Validate tag, run tests, and assemble release
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected vX.Y.Z' }
+          .\build.ps1 -Package -ExpectedTag $env:GITHUB_REF_NAME
+      - name: Upload the verified files as an unpublished draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring(1)
+          $assets = @(
+            "dist/$tag/Kick75Desk-$version.exe"
+            "dist/$tag/Kick75Desk-$version-portable.zip"
+            "dist/$tag/SHA256SUMS.txt"
+          )
+          $notes = "docs/releases/$tag.md"
+          foreach ($file in ($assets + $notes)) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing file $file" }
+          }
+          gh release create $tag --repo $env:GITHUB_REPOSITORY --verify-tag --draft --title "Kick75 Desk $version" --notes-file $notes @assets
+          if ($LASTEXITCODE) { throw 'Could not create draft release.' }

@@ -2,7 +2,7 @@
 
 NuPhy Kick75 IO 的非官方桌面客户端。通过 USB 读写键盘配置，支持 Windows 和 Mac 两套板载布局。程序在本机运行，无需登录。
 
-**Ubuntu 24.04 LTS 用户**请看 [Ubuntu 桌面版预览与安装指南](ubuntu/README.md)。提供 Intel / AMD 64 位的 `.deb` 安装包，支持板载配置与前台按键测试。Ubuntu 实机验证尚未完成。
+**Ubuntu 24.04 LTS**　[下载预览版 1 和校验文件](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/ubuntu-v2.7.0-preview.1) · [安装与使用指南](ubuntu/README.md)。适用于 Intel / AMD 64 位电脑。已通过 Ubuntu 安装和启动检查，Linux 下的实体键盘读写仍待验证。
 
 [使用指南](docs/guide.md) · [2.7.0 发布说明](docs/releases/v2.7.0.md) · [构建与发布](docs/development.md) · [MIT 许可证](LICENSE)
 

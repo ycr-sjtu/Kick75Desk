@@ -16,6 +16,6 @@ namespace KickDesk
 {
     internal static class AppInfo
     {
-        internal const string Version = "2.7.2";
+        internal const string Version = "2.8.0";
     }
 }

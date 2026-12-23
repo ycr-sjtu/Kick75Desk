@@ -61,7 +61,8 @@ namespace KickDesk
                 frame[8 + i] = (byte)(payload[i] ^ session);
             frame[3] = Sum(frame);
             var response = exchange(frame);
-            if (response.Length != 64 || response[0] != 0xaa || response[1] != cmd || response[3] != Sum(response))
+            if (response.Length != 64 || response[0] != 0xaa || response[1] != cmd || response[2] != 0 ||
+                response[3] != Sum(response))
                 throw Invalid(cmd);
             return response;
         }

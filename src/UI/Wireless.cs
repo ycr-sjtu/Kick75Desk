@@ -59,6 +59,8 @@ namespace KickDesk
                 try
                 {
                     ble = BluetoothInfo.Read();
+                    batteryInfo = Battery.Read();
+                    RefreshBattery();
                 }
                 catch
                 {
@@ -73,7 +75,7 @@ namespace KickDesk
             battery.Text = string.IsNullOrEmpty(ble) ? "点右侧按钮读取" : ble;
             UI.At(status, UI.Btn("读取无线状态", refresh, UI.Mint, UI.Ink, null), 793, 32, 170, 44);
             UI.At(status,
-                  UI.Text("接收器和配对记录无法确认当前连接通道。读取或写入键盘的板载配置需要连接 USB 数据线。", 14,
+                  UI.Text("使用 2.4G 打字后，右上角会从「接收器已插入」切换为「2.4G 无线」。读写板载配置需要 USB。", 14,
                           "#BFD3D0"),
                   23, 101, 947);
         }

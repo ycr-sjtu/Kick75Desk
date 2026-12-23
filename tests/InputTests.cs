@@ -185,13 +185,19 @@ namespace KickDesk
             Assert(MapCheck.FromRaw(87, 17, false) == 26 && MapCheck.FromRaw(13, 28, true) == 88 &&
                        MapCheck.FromRaw(46, 83, true) == 76,
                    "raw key conversion");
-            Assert(MapInput.IsKick("HID#VID_19F5&PID_1026&MI_01", new string[0]) &&
-                       MapInput.IsKick("hid#vid_19f5&pid_2620&mi_00", new string[0]) &&
-                       !MapInput.IsKick("HID#VID_1234&PID_1234", new string[0]),
+            var devices = new DeviceLinks();
+            Assert(devices.Source("HID#VID_19F5&PID_1026&MI_01") == Link.Usb &&
+                       devices.Source("hid#vid_19f5&pid_2620&mi_00") == Link.Radio &&
+                       devices.Source("HID#VID_1234&PID_1234") == Link.None,
                    "USB input filter");
             string bt = "VID&0107D7_PID&0000_REV&0110_1234ABCD5678&COL01";
-            Assert(MapInput.IsKick(bt, new[] { "1234abcd5678" }) && !MapInput.IsKick(bt, new string[0]),
-                   "BLE identity");
+            string address = BluetoothInfo.Address(@"BTHLE\Dev_1234abcd5678\7&1234&2&1234abcd5678");
+            Assert(address == "1234abcd5678" && DeviceLinks.Matches(bt, address) &&
+                       BluetoothInfo.Address(@"BTHLE\Dev_1234abcd567Z\7&0") == null, "BLE instance path");
+            Assert(devices.Source(bt) == Link.None, "Ignore other BLE models");
+            devices.Channels[address] = Link.Bluetooth2;
+            Assert(devices.Source(bt) == Link.Bluetooth2 && devices.Source(bt.Replace("5678", "5679")) == Link.None,
+                   "BLE identity and channel");
             var view = new Desktop(true);
             view.Use(b);
             view.mode = 0;

@@ -89,6 +89,8 @@ namespace KickDesk
                 }, chosen ? UI.Ink : UI.Bg, chosen ? UI.Paper : UI.Muted, null);
                 UI.At(left, b, 23 + j % 5 * 102, 64 + j / 5 * 49, 94, 41);
             }
+            if (!main)
+                DrawLink(left);
             UI.At(left, UI.Box(UI.Line, 1), 24, 276, 496, 1);
             bool hasSpeed = main ? !(new[] { 2, 3 }).Contains((int)colors[a]) : colors[a] <= 1;
             bool canColor = main ? !(new[] { 5, 16, 20 }).Contains((int)colors[a]) : colors[a] != 1;

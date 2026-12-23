@@ -34,7 +34,17 @@ namespace KickDesk
         static extern int CM_Get_DevNode_PropertyW(uint id, ref Key k, out uint type, [Out] byte[] data, ref uint len,
                                                    uint flags);
 
-        internal static string Read(System.Collections.Generic.List<string> devices = null)
+        internal static string Address(string item)
+        {
+            const string prefix = @"BTHLE\DEV_";
+            if (!item.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                return null;
+            // The PnP instance suffix after the next backslash is not part of the address.
+            string value = item.Substring(prefix.Length).Split('\\')[0];
+            return value.Length == 12 && value.All(Uri.IsHexDigit) ? value : null;
+        }
+
+        internal static string Read(Action<string, string, int> report = null)
         {
             const string none = "未发现 Kick75 蓝牙记录";
             int n;
@@ -48,7 +58,8 @@ namespace KickDesk
             var results = new System.Collections.Generic.List<string>();
             foreach (var item in new string(ids).Split('\0'))
             {
-                if (!item.StartsWith(@"BTHLE\DEV_", StringComparison.OrdinalIgnoreCase))
+                string address = Address(item);
+                if (address == null)
                     continue;
                 uint id, t, len = 512;
                 var data = new byte[len];
@@ -56,16 +67,14 @@ namespace KickDesk
                     CM_Get_DevNode_PropertyW(id, ref names, out t, data, ref len, 0) != 0 || t != 18)
                     continue;
                 var name = Encoding.Unicode.GetString(data, 0, (int)len).TrimEnd('\0');
-                if (!new[] { "Kick75 IO-1", "Kick75 IO-2", "Kick75 IO-3" }.Contains(name,
-                                                                                    StringComparer.OrdinalIgnoreCase))
+                if (Connection.Bluetooth(name) == Link.None)
                     continue;
-                if (devices != null)
-                    devices.Add(item.Substring(@"BTHLE\DEV_".Length));
                 len = 1;
-                string value = CM_Get_DevNode_PropertyW(id, ref battery, out t, data, ref len, 0) == 0 && t == 3 &&
-                                       data[0] <= 100
-                                   ? "  " + data[0] + "%"
-                                   : "";
+                bool valid = CM_Get_DevNode_PropertyW(id, ref battery, out t, data, ref len, 0) == 0 && t == 3 &&
+                             len == 1 && data[0] <= 100;
+                if (report != null)
+                    report(name, address, valid ? (int)data[0] : -1);
+                string value = valid ? "  " + data[0] + "%" : "";
                 results.Add(name + value);
             }
             return results.Count == 0 ? none : string.Join("   /   ", results);

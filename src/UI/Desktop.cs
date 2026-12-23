@@ -89,24 +89,43 @@ namespace KickDesk
             Closed += delegate
             {
                 LeaveMap();
+                if (rawMap != null)
+                    rawMap.Dispose();
             };
             var watcher = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-            bool detached = false;
-            watcher.Tick += delegate
+            bool detached = false, scanning = false;
+            EventHandler scan = async delegate
             {
-                if (busy)
+                if (scanning || panelClosed)
                     return;
-                bool connected;
-                bool hasReceiver;
+                DeviceLinks devices;
+                scanning = true;
                 try
                 {
-                    connected = Hid.Paths().Length == 1;
-                    hasReceiver = Hid.Paths(true).Length == 1;
+                    devices = await Task.Run(() => DeviceLinks.Read());
                 }
                 catch
                 {
                     return;
                 }
+                finally { scanning = false; }
+                if (panelClosed)
+                    return;
+                if (rawMap != null)
+                    rawMap.Refresh(devices);
+                var previous = connection.Present;
+                connection.Update(devices.Present);
+                RefreshConnection();
+                if (previous != devices.Present || DateTime.UtcNow >= nextBattery)
+                {
+                    nextBattery = DateTime.UtcNow.AddSeconds(30);
+                    batteryInfo = devices.BatteryInfo;
+                    RefreshBattery();
+                }
+                bool connected = devices.Boards == 1;
+                bool hasReceiver = devices.Receivers == 1;
+                if (busy)
+                    return;
                 if (hasReceiver != receiver)
                 {
                     receiver = hasReceiver;
@@ -140,12 +159,23 @@ namespace KickDesk
                         Reload();
                 }
             };
+            watcher.Tick += scan;
             Closed += delegate
             {
                 watcher.Stop();
             };
             Loaded += delegate
             {
+                try
+                {
+                    rawMap = new MapInput(this, ObserveInput, () => {
+                        connection.Update(connection.Present & ~Link.Radio);
+                        RefreshConnection();
+                    });
+                }
+                catch (InvalidOperationException) { connection.CanConfirm = false; }
+                StartPanel();
+                scan(null, EventArgs.Empty);
                 Reload();
                 watcher.Start();
             };
@@ -168,14 +198,19 @@ namespace KickDesk
             };
         }
 
-        void DrawHeader()
+        void UpdateTitle()
         {
             Title = "Kick75 Desk " + AppInfo.Version + "   ·   " +
                     (busy     ? "正在通信"
                      : online ? "Kick75 IO   /   USB 已连接   /   " + Mapping.Modes[board.Mode] + " 模式   /   " +
                                     board.Firmware
-                     : receiver ? "已检测到接收器   /   板载配置离线"
-                                : "板载配置离线");
+                     : connection.Known ? connection.Label + "   /   板载配置离线"
+                                        : "板载配置离线");
+        }
+
+        void DrawHeader()
+        {
+            UpdateTitle();
             var c = header;
             c.Children.Clear();
             UI.At(c, UI.Box(UI.Paper, 0), 0, 0, 1060, 80);
@@ -210,14 +245,9 @@ namespace KickDesk
                 UI.At(c, b, 228 + i * step, 18, step - 2, 43);
                 b.IsEnabled = !busy;
             }
-            UI.At(c, UI.Box(busy ? "#F3AF4E" : online ? "#18A77F" : "#A1ADAE", 5), 826, 35, 10, 10);
-            UI.At(c,
-                  UI.Text(busy       ? "正在通信"
-                          : online   ? "USB 已连接"
-                          : receiver ? "接收器已插入"
-                                     : "板载离线",
-                          14, UI.Ink, true),
-                  846, 29);
+            if (board == null && linked)
+                UI.At(c, UI.Btn("Codex 侧灯", ShowLink, UI.Bg, UI.Teal, null), 668, 18, 130, 43).IsEnabled = !busy;
+            DrawConnection(c, 826);
             var refresh = UI.Btn("", Reload, UI.Bg, UI.Ink, null, "\uE72C", 16);
             refresh.ToolTip = "从 USB 重新读取键盘";
             refresh.IsEnabled = !busy && map == null;
@@ -375,7 +405,9 @@ namespace KickDesk
             try
             {
                 receiver = Hid.Paths(true).Length == 1;
-                var b = await Task.Run(() => Board.Connect());
+                var b = await Task.Run(() => { statusLights.Release(); return Board.Connect(); });
+                lightError = "";
+                nextBattery = DateTime.MinValue;
                 Use(b);
             }
             catch (Exception ex)
@@ -423,6 +455,7 @@ namespace KickDesk
             try
             {
                 var result = await Task.Run(() => {
+                    statusLights.Release();
                     using (var hid = new Hid()) return Apply.Run(new Protocol(hid.Exchange), board, draft,
                                                                  Apply.BackupDir);
                 });

@@ -16,12 +16,37 @@ internal partial class Desktop : Window
     internal int mode = 1, layer, macroSlot;
     internal int Current => mode * 4 + layer;
     bool online, busy, exiting, confirming;
+    readonly LinuxLinks linuxLinks = new();
+    DateTime nextConnection;
+
+    async Task UpdateConnection()
+    {
+        if (DateTime.UtcNow < nextConnection) return;
+        nextConnection = DateTime.UtcNow.AddSeconds(2);
+        (Link Present, string Receiver) devices;
+        try { devices = await Task.Run(() => LinuxLinks.Scan()); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
+        if (panelClosed) return;
+        var radio = linuxLinks.Check(devices.Present == Link.Radio ? devices.Receiver : null);
+        if (devices.Present != connection.Present) nextBattery = DateTime.MinValue;
+        connection.CanConfirm = radio.Available;
+        connection.Update(devices.Present);
+        if (radio.Activity) connection.Observe(Link.Radio);
+        if (online && !busy && !devices.Present.HasFlag(Link.Usb))
+        {
+            online = false;
+            message = "USB 已断开 · 已保留当前草稿";
+            Draw();
+        }
+        RefreshConnection();
+    }
     string message = "";
     internal int Count => board?.Source.Changes(draft).Count() ?? 0;
     bool Different => Count > 0 || board != null && !board.Source.Pixels.SequenceEqual(draft.Pixels);
 
     internal Desktop()
     {
+        Closed += (_, _) => linuxLinks.Dispose();
         Width = 1060;
         Height = 748;
         MinWidth = 760;
@@ -74,7 +99,9 @@ internal partial class Desktop : Window
         Draw();
         try
         {
-            var live = await Task.Run(Board.Connect);
+            var live = await Task.Run(() => { statusLights.Release(); return Board.Connect(); });
+            lightError = "";
+            nextBattery = DateTime.MinValue;
             var pending = reconcile ? Offline.Reconnect(board, draft, live) : null;
             LoadBoard(live, true);
             if (pending != null)
@@ -103,6 +130,7 @@ internal partial class Desktop : Window
         {
             var result = await Task.Run(() =>
             {
+                statusLights.Release();
                 using var hid = new Hid();
                 return Apply.Run(new Protocol(hid.Exchange), board, draft, Apply.BackupDir);
             });
@@ -140,7 +168,7 @@ internal partial class Desktop : Window
 
     internal void Draw()
     {
-        Title = "Kick75 Desk  ·  Ubuntu 2.7.2 Preview" +
+        Title = "Kick75 Desk  ·  Ubuntu 2.8.0 Preview" +
             (board == null ? "" : "   /   " + Mapping.Modes[board.Mode] + "   /   " + board.Firmware);
         shell.Children.Clear();
         body.Children.Clear();
@@ -163,8 +191,7 @@ internal partial class Desktop : Window
             nav.IsEnabled = board != null || target is Page.Keys or Page.Files;
             if (!nav.IsEnabled) Tip(nav, "先连接 USB，或从备份页打开离线快照。");
         }
-        At(shell, Box(online ? "#13A278" : "#A3ADAF", 5), 779, 35, 10, 10);
-        At(shell, Text(busy ? "正在通信" : online ? "USB 已连接" : board == null ? "板载离线" : "离线草稿", 14, Ink, true), 798, 29);
+        DrawConnection(shell, 779);
         At(shell, Btn("读取键盘", async () => await Connect(), Bg, Ink, null), 914, 19, 110, 42).IsEnabled = !busy && map == null;
         At(shell, body, 36, 104);
         At(shell, footer, 0, 670);
@@ -195,7 +222,11 @@ internal partial class Desktop : Window
             Different ? "逐键配色尚未启用，可保存方案" : online ? "已与键盘同步" : "连接 USB 或打开快照后编辑板载配置";
         var info = At(footer, Text(state, 14, Ink, true), 36, 27, board == null ? 944 : 467);
         Tip(info, state);
-        if (board == null) return;
+        if (board == null)
+        {
+            if (linked) At(footer, Btn("Codex 侧灯", ShowLink), 878, 17, 146, 44);
+            return;
+        }
         At(footer, Text($"{Mapping.Modes[board.Mode]}   ·   固件 {board.Firmware}", 14, Muted), 515, 28, 221);
         if (Different)
             At(footer, Btn("撤销全部", async () =>

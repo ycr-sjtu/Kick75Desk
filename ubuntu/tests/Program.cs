@@ -61,6 +61,33 @@ internal static class Program
 
     static void Transport(string temp)
     {
+        string battery = Directory.CreateDirectory(Path.Combine(temp, "battery")).FullName;
+        File.WriteAllText(Path.Combine(battery, "model_name"), "Laptop Battery");
+        File.WriteAllText(Path.Combine(battery, "capacity"), "71");
+        Check(Battery.Linux(temp).Level < 0, "ignore non-keyboard battery");
+        File.WriteAllText(Path.Combine(battery, "model_name"), "Kick75 IO-1\n");
+        Check(Battery.Linux(temp).Level == 71, "keyboard battery in sysfs");
+        var input = Path.Combine(temp, "event22", "device");
+        Directory.CreateDirectory(Path.Combine(input, "id"));
+        Directory.CreateDirectory(Path.Combine(input, "capabilities"));
+        void Attr(string file, string value) => File.WriteAllText(Path.Combine(input, file), value + "\n");
+        Attr("id/bustype", "0005");
+        Attr("name", "Kick75 IO-3");
+        Check(LinuxLinks.Scan(temp).Present == Link.Bluetooth3, "live Bluetooth channel independent of battery");
+        Attr("name", "Other Keyboard");
+        Check(LinuxLinks.Scan(temp).Present == Link.None, "reject unrelated Bluetooth");
+        Attr("id/bustype", "0003");
+        Attr("id/vendor", "19f5");
+        Attr("id/product", "2620");
+        Attr("capabilities/key", "0");
+        Check(LinuxLinks.Scan(temp) == (Link.Radio, null), "receiver presence without keyboard interface");
+        Attr("capabilities/key", "0 40000000");
+        Check(LinuxLinks.Scan(temp) == (Link.Radio, "/dev/input/event22"), "receiver keyboard interface");
+        Attr("id/product", "1026");
+        Check(LinuxLinks.Scan(temp) == (Link.Usb, null), "USB keyboard");
+        string config = Path.Combine(temp, "hooks.json");
+        CodexHooks.Configure(config, "'/opt/kick75desk/Kick75Desk' --codex-hook", true);
+        Check(CodexHooks.Installed(config, "'/opt/kick75desk/Kick75Desk' --codex-hook"), "Linux hooks");
         var data = new byte[64];
         data[0] = 0x55;
         data[1] = 0xa0;
@@ -242,6 +269,7 @@ internal static class Program
         Check(selected.IsCompletedSuccessfully && selected.Result == Color.FromRgb(49, 133, 198), "RGB picker");
         Click(view, "侧灯");
         Frame(view, "side");
+        Dialog(view, view.LinkWindow(), "link");
         Click(view, "逐键灯");
         Frame(view, "painting");
         view.MouseMove(new Point(85, 261), 0);

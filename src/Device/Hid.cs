@@ -52,7 +52,7 @@ namespace KickDesk
         [DllImport("kernel32.dll")]
         static extern bool CancelIoEx(SafeFileHandle h, IntPtr overlapped);
 
-        public static string[] Paths(bool radio = false)
+        internal static string[] PresentInterfaces()
         {
             Guid g;
             HidD_GetHidGuid(out g);
@@ -62,8 +62,12 @@ namespace KickDesk
             var list = new char[n];
             if (CM_Get_Device_Interface_ListW(ref g, null, list, n, 0) != 0)
                 throw new IOException("设备列表已变化，请重试。");
-            return new string(list)
-                .Split('\0')
+            return new string(list).Split('\0');
+        }
+
+        public static string[] Paths(bool radio = false, string[] interfaces = null)
+        {
+            return (interfaces ?? PresentInterfaces())
                 .Where(p => p.StartsWith(radio ? RadioPrefix : Prefix, StringComparison.OrdinalIgnoreCase))
                 .ToArray();
         }

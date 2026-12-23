@@ -6,8 +6,13 @@ namespace KickDesk
     internal static class Program
     {
         [STAThread]
-        public static void Main()
+        public static void Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--codex-hook")
+            {
+                CodexHooks.Receive();
+                return;
+            }
             using (var gate = new System.Threading.Mutex(false, @"Local\Kick75Desk2-19F5-1026"))
             {
                 try

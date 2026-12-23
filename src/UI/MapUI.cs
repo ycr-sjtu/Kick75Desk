@@ -28,23 +28,17 @@ namespace KickDesk
 
         void SetMapSource(bool kick)
         {
+            filterMap = kick;
             if (rawMap != null)
             {
-                rawMap.Dispose();
-                rawMap = null;
+                rawMap.TestKey = null;
+                if (kick)
+                    rawMap.TestKey = (k, d) => MapEvent(k, d, Environment.TickCount, false);
             }
-            filterMap = kick;
-            if (kick && IsVisible)
+            else if (kick && IsVisible)
             {
-                try
-                {
-                    rawMap = new MapInput(this, (k, d) => MapEvent(k, d, Environment.TickCount, false));
-                }
-                catch (Exception)
-                {
-                    filterMap = false;
-                    map.Note = "设备筛选不可用，正在接收全部键盘";
-                }
+                filterMap = false;
+                map.Note = "设备筛选不可用，正在接收全部键盘";
             }
         }
 
@@ -53,10 +47,7 @@ namespace KickDesk
             if (map == null)
                 return;
             if (rawMap != null)
-            {
-                rawMap.Dispose();
-                rawMap = null;
-            }
+                rawMap.TestKey = null;
             map = null;
             updateMap = null;
             page = returnPage;

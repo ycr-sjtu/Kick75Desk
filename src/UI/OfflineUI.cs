@@ -45,7 +45,7 @@ namespace KickDesk
             SetBusy("正在核对有线设备和草稿原始配置…");
             try
             {
-                var b = await System.Threading.Tasks.Task.Run(() => Board.Connect());
+                var b = await System.Threading.Tasks.Task.Run(() => { statusLights.Release(); return Board.Connect(); });
                 var target = Offline.Reconnect(board, draft, b);
                 Use(b);
                 draft = target;

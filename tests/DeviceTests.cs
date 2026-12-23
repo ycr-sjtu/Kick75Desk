@@ -12,12 +12,14 @@ namespace KickDesk
         {
             int mode = 0;
             bool bad = false;
+            byte status = 0;
             Func<byte[], byte[]> loop = packet =>
             {
                 Assert(packet[0] == 85 && packet.Length == 64, "frame");
                 Assert(packet[3] == (byte)packet.Skip(4).Sum(b => (int)b), "checksum");
                 var answer = packet.ToArray();
                 answer[0] = 170;
+                answer[2] = status;
                 if (packet[1] == 0xee)
                 {
                     for (int j = 4; j < 64; j++)
@@ -44,6 +46,9 @@ namespace KickDesk
                 d.Read(0xd5, 0, 17, mode);
             }
             mode = 0;
+            status = 0xff;
+            Reject(() => d.Read(0xa1, 0, 8), "error response with valid checksum accepted");
+            status = 0;
             bad = true;
             Reject(() => d.Read(0xb2, 0, 2), "corrupt report accepted");
             try

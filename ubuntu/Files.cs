@@ -38,6 +38,7 @@ internal partial class Desktop
             if (path == null) return;
             var snapshot = Offline.Open(path);
             if (Different && !await Ask(this, "打开离线快照", "此操作会丢弃当前草稿。", "继续打开")) return;
+            statusLights.Release();
             page = Page.Keys;
             LoadBoard(snapshot, false);
         }

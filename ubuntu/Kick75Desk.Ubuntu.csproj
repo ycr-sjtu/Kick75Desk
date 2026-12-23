@@ -5,7 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Kick75Desk</AssemblyName>
     <RootNamespace>KickDesk</RootNamespace>
-    <Version>2.7.2-ubuntu.1</Version>
+    <Version>2.8.0-ubuntu.1</Version>
     <Product>Kick75 Desk</Product>
     <ApplicationIcon>../assets/Kick75Desk.ico</ApplicationIcon>
     <Nullable>disable</Nullable>
@@ -25,6 +25,7 @@
     <Content Include="../assets/palettes/*.k75rgb" Link="palettes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../src/UI/AdvancedUI.cs" Link="UI/AdvancedUI.cs" />
     <Compile Include="../src/UI/Lighting.cs" Link="UI/Lighting.cs" />
+    <Compile Include="../src/UI/Panel.cs" Link="UI/Panel.cs" />
     <Compile Include="../src/UI/Settings.cs" Link="UI/Settings.cs" />
     <Compile Include="../src/UI/Gradient.cs" Link="UI/Gradient.cs" />
     <Compile Include="../src/UI/RestoreUI.cs" Link="UI/RestoreUI.cs" />

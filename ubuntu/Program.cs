@@ -30,6 +30,11 @@ public sealed class App : Application
             // Private snapshots can contain plaintext macro events.
             SetUmask(0x3f);
         }
+        if (args is ["--codex-hook"])
+        {
+            CodexHooks.Receive();
+            return 0;
+        }
         if (args.Contains("--check-usb"))
         {
             try
@@ -67,7 +72,11 @@ public sealed class App : Application
             {
                 window.Opened += (_, _) => Dispatcher.UIThread.Post(() => window.Close());
             }
-            else window.Opened += async (_, _) => await window.Connect();
+            else window.Opened += async (_, _) =>
+            {
+                window.StartPanel();
+                await window.Connect();
+            };
         }
         base.OnFrameworkInitializationCompleted();
     }

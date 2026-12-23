@@ -80,6 +80,18 @@ namespace KickDesk
             }
         }
 
+        internal static string SaveBackup(Board live, string directory)
+        {
+            Directory.CreateDirectory(directory);
+            string file = Path.Combine(directory, "Kick75-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".k75");
+            live.Source.Save(file, live.Version);
+            var backup = Profile.Load(file, live.Version);
+            if (backup.LightingMode != live.Mode || live.Source.Changes(backup).Any() ||
+                !backup.Pixels.SequenceEqual(live.Source.Pixels))
+                throw new IOException("备份校验失败，未写入。");
+            return file;
+        }
+
         public static Board Run(IDevice device, Board previous, Profile target, string directory)
         {
             var live = Board.Read(device);
@@ -116,13 +128,7 @@ namespace KickDesk
             {
                 throw new InvalidDataException("原配置包含本版本无法还原的特殊设置，未覆盖。请用 NuPhyIO 修改该项。");
             }
-            Directory.CreateDirectory(directory);
-            string file = Path.Combine(directory, "Kick75-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".k75");
-            live.Source.Save(file, live.Version);
-            var backup = Profile.Load(file, live.Version);
-            if (backup.LightingMode != live.Mode || live.Source.Changes(backup).Any() ||
-                !backup.Pixels.SequenceEqual(live.Source.Pixels))
-                throw new IOException("备份校验失败，未写入。");
+            string file = SaveBackup(live, directory);
             bool customStarted = false;
             try
             {

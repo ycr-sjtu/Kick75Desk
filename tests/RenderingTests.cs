@@ -10,7 +10,7 @@ namespace KickDesk
 {
     internal static partial class Tests
     {
-        const int Screens = 39;
+        const int Screens = 41;
 
         static void Draw()
         {
@@ -107,11 +107,19 @@ namespace KickDesk
                 {
                     view.LeaveMap();
                     view.page = Desktop.WirelessPage;
+                    view.connection.Update(Link.Radio | Link.Bluetooth1);
+                    view.batteryInfo = new Battery { Level = 100 };
                 }
                 if (i == 36)
+                {
                     view.page = 3;
+                    view.connection.Update(Link.Radio);
+                    view.ObserveInput(Link.Radio);
+                    view.batteryInfo = new Battery { Level = 100, Cached = true };
+                }
                 if (i == 37)
                 {
+                    view.connection.Update(Link.Usb | Link.Radio);
                     view.Use(Board.Read(new Fake { modeId = 1 }));
                     view.page = 1;
                     view.lightPanel = Desktop.LightPanel.PerKey;
@@ -121,8 +129,16 @@ namespace KickDesk
                     view.page = 1;
                     view.SetPalette(Desktop.MixPalette(Colors.Coral, Colors.DarkSlateBlue, 3, 90));
                 }
+                if (i >= 39)
+                {
+                    view.page = 1;
+                    view.lightPanel = Desktop.LightPanel.Side;
+                    view.batteryInfo = new Battery { Level = 76 };
+                }
                 view.Draw();
                 var target = shell;
+                if (i == 40)
+                    target = (Canvas)((Viewbox)view.LinkWindow().Content).Child;
                 if (i == 33)
                     target = (Canvas)((Viewbox)view.RemainingWindow(view.map).Content).Child;
                 if (i == 29)

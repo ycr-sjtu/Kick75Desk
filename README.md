@@ -1,18 +1,35 @@
 # Kick75 Desk
 
-NuPhy Kick75 IO 的非官方桌面客户端。通过 USB 读写键盘配置，支持 Windows 和 Mac 两套板载布局。程序在本机运行，无需登录。
+NuPhy Kick75 IO 的非官方桌面客户端。通过 USB 配置 Windows 和 Mac 两套键位、旋钮、宏和灯光。程序在本机运行，无需登录。
 
-**Windows 10 / 11**　[下载 2.7.2 正式版](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/v2.7.2) · [更新说明](docs/releases/v2.7.2.md)。修复主背光切回 RGB 自动配色后亮度意外升到 100% 的问题。
+## 下载 2.8.0
 
-**Ubuntu 24.04 LTS**　[下载 2.7.2 预览版 1](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/ubuntu-v2.7.2-preview.1) · [安装与使用指南](ubuntu/README.md)。适用于 Intel / AMD 64 位电脑，包含相同的主背光修复。Linux 下的实体键盘读写仍待验证。
+| 系统 | 下载 | 说明 |
+| --- | --- | --- |
+| Windows 10 / 11 | [便携包 ZIP](https://github.com/ycr-sjtu/Kick75Desk/releases/download/v2.8.0/Kick75Desk-2.8.0-portable.zip) · [单文件 EXE](https://github.com/ycr-sjtu/Kick75Desk/releases/download/v2.8.0/Kick75Desk-2.8.0.exe) | [正式版说明与校验文件](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/v2.8.0) |
+| Ubuntu 24.04 LTS（amd64） | [安装包 DEB](https://github.com/ycr-sjtu/Kick75Desk/releases/download/ubuntu-v2.8.0-preview.1/kick75desk_2.8.0.ubuntu1_amd64.deb) | [预览版 1 与校验文件](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/ubuntu-v2.8.0-preview.1) · [安装指南](ubuntu/README.md) |
+
+首次使用 Windows 版建议下载便携包，内含中文指南和预设配色。Linux 下的实体键盘读写仍待验证。
 
 [使用指南](docs/guide.md) · [构建与发布](docs/development.md) · [MIT 许可证](LICENSE)
 
 ![Kick75 Desk 主键位图，显示 Windows 布局与旋钮控制](docs/images/keymap.png)
 
-## Windows 版下载与连接
+## 2.8.0 新功能
 
-在仓库的 **Releases** 中选择一个版本。首次使用推荐下载 `Kick75Desk-版本号-portable.zip`，解压后运行 `Kick75Desk.exe`。已有配色和说明时也可直接下载单文件 EXE。两个版本包含同一程序。
+- **连接方式**　右上角自动显示 USB 有线、2.4G 无线或蓝牙通道 1 至 3。仅检测到接收器时显示“接收器已插入”。通过 2.4G 正常打字后自动显示“2.4G 无线”，空闲时保留，直到检测到切换、拔出接收器或关闭软件。键盘休眠或关机时也可能保留上次确认的状态。
+- **键盘电量**　显示系统提供的蓝牙电量，每 30 秒刷新。Windows 断开蓝牙后会用“上次”标明缓存读数。悬停可查看来源。
+- **Codex 侧灯联动**　通过 USB 让 5 颗侧灯显示任务状态。默认执行时为琥珀色，等待授权或收到工具失败事件时为红色，完成时亮绿灯 10 秒，随后恢复原灯效。可分别调整颜色和亮度。
+
+联动默认关闭。在“灯光 → 侧灯 → 联动设置”中启用，审核并信任 Codex Hooks 后保持程序运行。请先将程序放到固定位置。[配置步骤与注意事项](docs/guide.md#键盘电量和-codex-侧灯联动)
+
+| 连接状态与电量 | Codex 侧灯联动 |
+| --- | --- |
+| ![蓝牙通道 1 与系统电量](docs/images/wireless.png) | ![Codex 任务状态配色与亮度设置](docs/images/codex-lights.png) |
+
+## Windows 版快速开始
+
+解压便携包后运行 `Kick75Desk.exe`，也可直接运行单文件版。两个版本包含同一程序。
 
 | 项目 | 支持范围 |
 | --- | --- |
@@ -43,7 +60,8 @@ NuPhy Kick75 IO 的非官方桌面客户端。通过 USB 读写键盘配置，�
 
 ## 使用限制与隐私
 
-- 应用运行在 Windows 上，可编辑键盘的 Mac 配置。仅支持上表的 IO 型号和已适配固件，不含固件升级、配对管理或整机重置。
+- 两个平台均可编辑键盘的 Mac 配置。仅支持上表的 IO 型号和已适配固件，不含固件升级、配对管理或整机重置。无线模式下不能直接写入板载配置或控制 Codex 侧灯。
+- 连接检测只识别设备来源，不记录按键内容。Codex 联动只保存本地状态、会话与任务标识哈希及过期时间，不保存对话。联动设计参考 [Pixelmoss 的项目](https://github.com/Pixelmoss/codex-kick75-status-lights)。
 - 本机热键对这台电脑上的所有键盘生效。关闭规则窗口后释放热键。
 - 自动备份保存在 `%LOCALAPPDATA%\Kick75Desk\Backups`。配置、宏和本机规则文件可能包含明文按键序列，请勿上传个人备份或录入密码。
 - 灯光按当前硬件模式保存。逐键颜色可能在断电后丢失，请单独保存配色方案。

@@ -39,6 +39,7 @@ namespace KickDesk
             try
             {
                 Frames();
+                BacklightLevels();
                 Transactions();
                 ExtendedTransactions();
                 TestHardwareModes();

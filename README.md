@@ -2,9 +2,11 @@
 
 NuPhy Kick75 IO 的非官方桌面客户端。通过 USB 读写键盘配置，支持 Windows 和 Mac 两套板载布局。程序在本机运行，无需登录。
 
-**Ubuntu 24.04 LTS**　[下载预览版 1 和校验文件](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/ubuntu-v2.7.0-preview.1) · [安装与使用指南](ubuntu/README.md)。适用于 Intel / AMD 64 位电脑。已通过 Ubuntu 安装和启动检查，Linux 下的实体键盘读写仍待验证。
+**Windows 10 / 11**　[下载 2.7.1 正式版](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/v2.7.1) · [更新说明](docs/releases/v2.7.1.md)。修复主背光切换单色后亮度意外升到 100% 的问题。
 
-[使用指南](docs/guide.md) · [2.7.0 发布说明](docs/releases/v2.7.0.md) · [构建与发布](docs/development.md) · [MIT 许可证](LICENSE)
+**Ubuntu 24.04 LTS**　[下载 2.7.1 预览版 1](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/ubuntu-v2.7.1-preview.1) · [安装与使用指南](ubuntu/README.md)。适用于 Intel / AMD 64 位电脑，包含相同的主背光修复。Linux 下的实体键盘读写仍待验证。
+
+[使用指南](docs/guide.md) · [构建与发布](docs/development.md) · [MIT 许可证](LICENSE)
 
 ![Kick75 Desk 主键位图，显示 Windows 布局与旋钮控制](docs/images/keymap.png)
 

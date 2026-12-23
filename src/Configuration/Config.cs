@@ -205,6 +205,17 @@ namespace KickDesk
                 return;
             }
             d.Write(Command, Offset, Data, Mode);
+            // Kick75 IO 4.0.18.6 echoes the percentage in a full main-light
+            // block, but drives the LEDs from RGB until it gets a level command.
+            // Send it immediately, preserving the hue even when the level is 0.
+            // A black swatch must stay off (a level command would turn it white).
+            if (Command == 0xd6 && Offset == 0 && Data.Length == 9 && Data[0] != 21 &&
+                Data[4] == 0 && (Data[6] | Data[7] | Data[8]) != 0)
+            {
+                if (d.Read(0xa0, 0, 8)[0] != Mode)
+                    throw new IOException("硬件模式已改变，已停止写入。");
+                d.Write(0xd6, 1, new[] { Data[1] }, Mode);
+            }
             int read = Command == 0xf5 ? 0xf3 : Command - 1;
             System.Threading.Thread.Sleep(Command == 0xd6 ? 170 : 35);
             // Kick75 4.0.18.6 echoes a lighting offset but always returns bytes from 0.

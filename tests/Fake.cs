@@ -20,6 +20,9 @@ namespace KickDesk
                                                 3, 50, 2, 0, 1, 1, 128, 128, 128, 0, 100, 2, 0, 115, 0,   128, 0 },
                           Sleep = new byte[] { 1, 6, 24, 4 } };
         public int writes;
+        // Firmware 4.0.18.6 reports the selected percentage even when a whole
+        // colour block has set a different intensity on the LEDs.
+        public int mainOutput;
         public byte modeId;
         public bool mirrorSide;
         public bool flipOnWrite;
@@ -112,8 +115,14 @@ namespace KickDesk
                 if (mode != modeId)
                     throw new Exception("write to inactive lighting");
                 data.CopyTo(p.Lights, 17 * mode + offset);
+                if (offset == 0 && data.Length == 9 && data[4] == 0)
+                    mainOutput = data.Skip(6).Max() * 200 / 255;
                 if (offset == 1)
-                    p.Lights[mode * 17 + 6] = (byte)Math.Round(data[0] * 2.55);
+                {
+                    mainOutput = data[0] * 2;
+                    if (p.Lights[mode * 17 + 4] != 0)
+                        p.Lights[mode * 17 + 6] = (byte)Math.Round(data[0] * 2.55);
+                }
                 if (mirrorSide)
                     Array.Copy(p.Lights, 17 * mode + 14, p.Lights, 17 * (1 - mode) + 14, 3);
             }

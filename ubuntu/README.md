@@ -1,15 +1,15 @@
 # Kick75 Desk · Ubuntu 桌面版
 
-**2.7.0 Ubuntu 预览 1** 面向 Ubuntu 24.04 LTS（amd64，Intel / AMD 64 位）。适用于 NuPhy Kick75 IO 有线版协议，USB 标识为 `19f5:1026`，配置接口为 `03`。写入仅对已适配的 **4.0.18.6** 固件开放。其他固件如果能够通过设备检查，只能读取。暂不支持 QMK / VIA、HE 或其他型号。
+**2.7.1 Ubuntu 预览 1** 面向 Ubuntu 24.04 LTS（amd64，Intel / AMD 64 位）。适用于 NuPhy Kick75 IO 有线版协议，USB 标识为 `19f5:1026`，配置接口为 `03`。写入仅对已适配的 **4.0.18.6** 固件开放。其他固件如果能够通过设备检查，只能读取。暂不支持 QMK / VIA、HE 或其他型号。
 
-本预览在 [Ubuntu 24.04 构建任务](https://github.com/ycr-sjtu/Kick75Desk/actions/runs/51146661974)中通过 114 项检查，渲染了 26 个界面，并完成安装、虚拟显示器下启动与卸载。Linux 下的实体键盘读写仍待实测。此软件为非官方项目。
+本版修复了切换主背光单色时亮度意外升到 100% 的问题。Windows 和 Ubuntu 共用这段写入逻辑，实机验证在 Windows 上完成。Linux 下的实体键盘读写仍待验证。此软件为非官方项目。
 
 ## 安装
 
-从 [Ubuntu 预览版 1](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/ubuntu-v2.7.0-preview.1) 下载 `kick75desk_2.7.0.ubuntu1_amd64.deb` 和同一版本的 `SHA256SUMS.txt`。在这两个文件所在目录打开终端，校验通过后安装。
+从 [Ubuntu 2.7.1 预览版 1](https://github.com/ycr-sjtu/Kick75Desk/releases/tag/ubuntu-v2.7.1-preview.1) 下载 `kick75desk_2.7.1.ubuntu1_amd64.deb` 和同一版本的 `SHA256SUMS.txt`。在这两个文件所在目录打开终端，校验通过后安装。
 
 ```sh
-sha256sum -c SHA256SUMS.txt && sudo apt install ./kick75desk_2.7.0.ubuntu1_amd64.deb
+sha256sum -c SHA256SUMS.txt && sudo apt install ./kick75desk_2.7.1.ubuntu1_amd64.deb
 ```
 
 安装包自带 .NET 运行时，apt 会处理系统依赖。安装完成后重新插拔键盘，保持有线，关闭 NuPhyIO 网页。建议将键盘背面的系统开关拨到 **Win**，这样空格两侧为 Alt。Mac 模式下 Cmd 在 Ubuntu 通常对应 Super。
@@ -55,6 +55,6 @@ dotnet publish ubuntu/Kick75Desk.Ubuntu.csproj --no-restore -c Release -r linux-
 python3 ubuntu/package.py
 ```
 
-产物在 `dist/ubuntu/`。本地构建和 Actions 产物名使用 `2.7.0~ubuntu1`，GitHub Release 的下载名使用 `2.7.0.ubuntu1`。请搭配同一来源的校验文件使用。GitHub Actions 的 Ubuntu 任务还会在临时 Ubuntu 24.04 环境安装软件包、通过 Xvfb 启动 `kick75desk --smoke-test` 并卸载。该启动检查不访问真实键盘。自动化任务只保存构建产物，不会发布 Release。
+产物在 `dist/ubuntu/`。本地构建和 Actions 产物名使用 `2.7.1~ubuntu1`，GitHub Release 的下载名使用 `2.7.1.ubuntu1`。请搭配同一来源的校验文件使用。GitHub Actions 的 Ubuntu 任务还会在临时 Ubuntu 24.04 环境安装软件包、通过 Xvfb 启动 `kick75desk --smoke-test` 并卸载。该启动检查不访问真实键盘。自动化任务只保存构建产物，不会发布 Release。
 
 设备通信参考 [Linux 内核 hidraw 文档](https://docs.kernel.org/hid/hidraw.html)，权限匹配遵循 [udev 规则文档](https://man7.org/linux/man-pages/man7/udev.7.html)。运行环境参考 [Avalonia Linux 部署指南](https://docs.avaloniaui.net/docs/deployment/linux) 和 [.NET 在 Ubuntu 上的系统依赖](https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-install)。

@@ -57,6 +57,60 @@ namespace KickDesk
             }
         }
 
+        static void BacklightLevels()
+        {
+            string dir = Path.Combine("build", "lighting-" + Guid.NewGuid().ToString("N"));
+            foreach (byte mode in new byte[] { 0, 1 })
+            {
+                var device = new Fake { modeId = mode };
+                var b = Board.Read(device);
+                int a = mode * 17;
+                foreach (byte level in new byte[] { 50, 50, 35, 0, 1, 100 })
+                {
+                    var edit = b.Source.Copy();
+                    edit.Lights[a + 1] = level;
+                    edit.Lights[a + 4] = edit.Lights[a + 5] = 0;
+                    var rgb = edit.Lights[a + 6] == 255 ? new byte[] { 64, 184, 255 } : new byte[] { 255, 89, 61 };
+                    rgb.CopyTo(edit.Lights, a + 6);
+                    Assert(b.Source.Changes(edit).Count() == 1, "one colour change in review");
+                    b = Apply.Run(device, b, edit, dir);
+                    Assert(device.mainOutput == level * 2 && b.Source.Lights[a + 1] == level,
+                           "new colour must match the selected brightness on the LEDs");
+                    Assert(b.Source.Lights.Skip(a + 6).Take(3).SequenceEqual(rgb), "preserve selected colour");
+                }
+                var side = b.Source.Copy();
+                side.Lights[a + 10] = 35;
+                side.Lights[a + 14] = 120;
+                int n = device.writes;
+                b = Apply.Run(device, b, side, dir);
+                Assert(device.writes == n + 1 && device.mainOutput == 200, "side light has independent brightness");
+                var brightness = b.Source.Copy();
+                brightness.Lights[a + 1] = 25;
+                b = Apply.Run(device, b, brightness, dir);
+                Assert(device.writes == n + 2 && device.mainOutput == 50, "one brightness-only write");
+                var black = b.Source.Copy();
+                Array.Clear(black.Lights, a + 6, 3);
+                b = Apply.Run(device, b, black, dir);
+                Assert(device.writes == n + 3 && device.mainOutput == 0, "keep a black swatch off");
+                var automatic = b.Source.Copy();
+                automatic.Lights[a + 4] = 1;
+                automatic.Lights[a + 6] = 128;
+                b = Apply.Run(device, b, automatic, dir);
+                Assert(device.writes == n + 4, "no extra brightness write for automatic colours");
+                var perKey = b.Source.Lights.Skip(a).Take(9).ToArray();
+                perKey[0] = 21;
+                perKey[4] = 0;
+                new Edit(0xd6, 0, perKey, mode).Apply(device);
+                Assert(device.writes == n + 5, "no extra brightness write for per-key mode");
+            }
+            var switched = new Fake { flipOnWrite = true };
+            var previous = Board.Read(switched);
+            var color = previous.Source.Copy();
+            new byte[] { 0, 0, 255, 89, 61 }.CopyTo(color.Lights, 4);
+            Reject(() => Apply.Run(switched, previous, color, dir), "switch after colour write");
+            Assert(switched.writes == 1, "do not reapply brightness after a mode switch");
+        }
+
         static void Transactions()
         {
             string dir = Path.Combine("build", "test-" + Guid.NewGuid().ToString("N"));

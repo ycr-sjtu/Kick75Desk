@@ -128,6 +128,11 @@ internal static class Program
             live.Mode = 1 - mode;
             try { Offline.Reconnect(snapshot, target, live); throw new Exception("mode change accepted"); }
             catch (InvalidDataException) { checks++; }
+            var colour = restored.Source.Copy();
+            new byte[] { 0, 0, 255, 89, 61 }.CopyTo(colour.Lights, mode * 17 + 4);
+            var changed = Apply.Run(device, restored, colour, Path.Combine(folder, "colour"));
+            Check(device.mainOutput == 100 && changed.Source.Lights[mode * 17 + 1] == 50,
+                  "changing colour preserves half brightness on the LEDs");
         }
         foreach (var broken in new[] { new Fake { ignore = true }, new Fake { flipOnWrite = true },
                      new Fake { mirrorSide = true, flipOnFrame = true } })

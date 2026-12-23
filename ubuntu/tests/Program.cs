@@ -106,8 +106,10 @@ internal static class Program
             target.Extra[Extended.Settings + 4 * mode] = 3;
             target.Extra[Extended.Settings + 4 * mode + 1] = 1;
             Macros.Put(target, mode, 0, [new Stroke(4, true, 12), new Stroke(4, false, 0)]);
+            // Exercise the optional firmware behaviour on a brightness-only edit.
+            device.deriveRgbOnLevel = true;
             var after = Apply.Run(device, original, target, folder);
-            // A brightness-only write recalculates RGB in the firmware.
+            device.deriveRgbOnLevel = false;
             target.Lights[mode * 17 + 6] = 125;
             Check(!target.Changes(after.Source).Any(), "readback");
             var file = Directory.GetFiles(folder, "*.k75").Single();
@@ -133,6 +135,18 @@ internal static class Program
             var changed = Apply.Run(device, restored, colour, Path.Combine(folder, "colour"));
             Check(device.mainOutput == 100 && changed.Source.Lights[mode * 17 + 1] == 50,
                   "changing colour preserves half brightness on the LEDs");
+            var automatic = changed.Source.Copy();
+            automatic.Lights[mode * 17 + 4] = 1;
+            var rgb = Apply.Run(device, changed, automatic, Path.Combine(folder, "automatic"));
+            Check(device.mainOutput == 100 && !rgb.Source.Changes(automatic).Any(),
+                  "switching to automatic colour preserves half brightness and stored RGB");
+            var wave = rgb.Source.Copy();
+            wave.Lights[mode * 17] = 6;
+            wave.Lights[mode * 17 + 1] = 35;
+            wave.Lights[mode * 17 + 2] = 1;
+            var animated = Apply.Run(device, rgb, wave, Path.Combine(folder, "wave"));
+            Check(device.mainOutput == 70 && !animated.Source.Changes(wave).Any(),
+                  "automatic wave speed and brightness");
         }
         foreach (var broken in new[] { new Fake { ignore = true }, new Fake { flipOnWrite = true },
                      new Fake { mirrorSide = true, flipOnFrame = true } })
@@ -210,6 +224,14 @@ internal static class Program
             "debounce and lock");
         view.LoadBoard(board, true);
         Click(view, "灯光");
+        Click(view, "自定义单色");
+        Click(view, "RGB 自动配色");
+        Check(view.Count == 0 && Desktop.LightSwatches(view.draft.Lights, 17, true).Distinct().Count() == 1,
+              "automatic static colour preview");
+        Click(view, "波浪");
+        Check(Desktop.LightSwatches(view.draft.Lights, 17, true).Distinct().Count() > 1,
+              "automatic wave preview");
+        Click(view, "常亮");
         var color = UI.ColorDialog(view, Colors.White);
         var selected = color.ShowDialog<Color?>(view);
         Frame(color, "color");

@@ -140,7 +140,7 @@ internal partial class Desktop : Window
 
     internal void Draw()
     {
-        Title = "Kick75 Desk  ·  Ubuntu 2.7.1 Preview" +
+        Title = "Kick75 Desk  ·  Ubuntu 2.7.2 Preview" +
             (board == null ? "" : "   /   " + Mapping.Modes[board.Mode] + "   /   " + board.Firmware);
         shell.Children.Clear();
         body.Children.Clear();

@@ -94,14 +94,43 @@ namespace KickDesk
                 Assert(device.writes == n + 3 && device.mainOutput == 0, "keep a black swatch off");
                 var automatic = b.Source.Copy();
                 automatic.Lights[a + 4] = 1;
-                automatic.Lights[a + 6] = 128;
                 b = Apply.Run(device, b, automatic, dir);
-                Assert(device.writes == n + 4, "no extra brightness write for automatic colours");
+                Assert(device.mainOutput == 50, "automatic colours can light up after a black swatch");
+                var blue = b.Source.Copy();
+                new byte[] { 3, 50, 2, 0, 0, 0, 64, 184, 255 }.CopyTo(blue.Lights, a);
+                b = Apply.Run(device, b, blue, dir);
+                var autoBlue = b.Source.Copy();
+                autoBlue.Lights[a + 4] = 1;
+                Assert(b.Source.Changes(autoBlue).Count() == 1, "automatic colour is one reviewed change");
+                b = Apply.Run(device, b, autoBlue, dir);
+                Assert(device.mainOutput == 100 && !b.Source.Changes(autoBlue).Any(),
+                       "switching from solid blue to automatic must keep 50% and the base colour");
+                var wave = b.Source.Copy();
+                wave.Lights[a] = 6;
+                n = device.writes;
+                b = Apply.Run(device, b, wave, dir);
+                Assert(device.writes == n + 1 && device.mainOutput == 100, "effect-only write preserves output");
+                foreach (byte level in new byte[] { 35, 35, 0, 1, 50, 100 })
+                {
+                    var speed = b.Source.Copy();
+                    speed.Lights[a + 1] = level;
+                    speed.Lights[a + 2] = (byte)((speed.Lights[a + 2] + 1) % 5);
+                    b = Apply.Run(device, b, speed, dir);
+                    Assert(device.mainOutput == 2 * level && !b.Source.Changes(speed).Any(),
+                           "speed change preserves automatic brightness");
+                }
+                var reverse = b.Source.Copy();
+                reverse.Lights[a + 1] = 25;
+                reverse.Lights[a + 3] = 1;
+                b = Apply.Run(device, b, reverse, dir);
+                Assert(device.mainOutput == 50 && !b.Source.Changes(reverse).Any(),
+                       "direction change respects brightness");
                 var perKey = b.Source.Lights.Skip(a).Take(9).ToArray();
                 perKey[0] = 21;
                 perKey[4] = 0;
+                n = device.writes;
                 new Edit(0xd6, 0, perKey, mode).Apply(device);
-                Assert(device.writes == n + 5, "no extra brightness write for per-key mode");
+                Assert(device.writes == n + 1, "no extra brightness write for per-key mode");
             }
             var switched = new Fake { flipOnWrite = true };
             var previous = Board.Read(switched);
@@ -109,6 +138,13 @@ namespace KickDesk
             new byte[] { 0, 0, 255, 89, 61 }.CopyTo(color.Lights, 4);
             Reject(() => Apply.Run(switched, previous, color, dir), "switch after colour write");
             Assert(switched.writes == 1, "do not reapply brightness after a mode switch");
+            var interrupted = new Fake { breakAt = 2 };
+            var before = Board.Read(interrupted);
+            var automaticWave = before.Source.Copy();
+            automaticWave.Lights[0] = 6;
+            automaticWave.Lights[2] = 1;
+            Reject(() => Apply.Run(interrupted, before, automaticWave, dir), "automatic level write failed");
+            Assert(interrupted.writes == 2, "failed level command must not count as a successful colour write");
         }
 
         static void Transactions()
@@ -126,7 +162,9 @@ namespace KickDesk
             Assert(device.writes == 0, "inactive writes reached hardware");
             edit = original.Copy();
             edit.Lights[1] = 49;
+            device.deriveRgbOnLevel = true;
             var result = Apply.Run(device, b, edit, dir);
+            device.deriveRgbOnLevel = false;
             Assert(result.Source.Lights[18] == 50 && result.Source.Lights[1] == 49 && result.Source.Lights[6] == 125,
                    "mode or derived brightness mismatch");
             var backup = Directory.GetFiles(dir, "*.k75").Single();

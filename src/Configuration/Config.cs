@@ -205,12 +205,12 @@ namespace KickDesk
                 return;
             }
             d.Write(Command, Offset, Data, Mode);
-            // Kick75 IO 4.0.18.6 echoes the percentage in a full main-light
-            // block, but drives the LEDs from RGB until it gets a level command.
-            // Send it immediately, preserving the hue even when the level is 0.
-            // A black swatch must stay off (a level command would turn it white).
+            // A full main-light write on 4.0.18.6 resets output to the RGB
+            // intensity even in automatic mode, while still echoing the right
+            // percentage. Reapply the level except for a deliberately black
+            // solid swatch (it would turn white) and the independent per-key mode.
             if (Command == 0xd6 && Offset == 0 && Data.Length == 9 && Data[0] != 21 &&
-                Data[4] == 0 && (Data[6] | Data[7] | Data[8]) != 0)
+                (Data[4] == 1 || (Data[6] | Data[7] | Data[8]) != 0))
             {
                 if (d.Read(0xa0, 0, 8)[0] != Mode)
                     throw new IOException("硬件模式已改变，已停止写入。");

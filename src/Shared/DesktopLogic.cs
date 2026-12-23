@@ -110,7 +110,7 @@ namespace KickDesk
             int r = a + (e.Offset >= 9 ? 5 : 6);
             byte[] l = p.Lights;
             return (l[a] < names.Length ? names[l[a]] : "自定义") + " " + l[a + 1] + "%  ·  速度 " + (5 - l[a + 2]) +
-                   "  " + UI.Hex(l, r) + (l[r - 2] == 1 ? " RGB" : " 单色") +
+                   "  " + UI.Hex(l, r) + (l[r - 2] == 1 ? " 自动配色" : " 单色") +
                    (e.Offset < 9 ? (l[a + 3] == 1 ? " 反向" : " 正向") : "");
         }
 

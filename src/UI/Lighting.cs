@@ -19,6 +19,29 @@ namespace KickDesk
 
         internal LightPanel lightPanel;
 
+        internal static string[] LightSwatches(byte[] lights, int start, bool main)
+        {
+            int flag = start + (main ? 4 : 3), rgb = flag + 2;
+            bool automatic = lights[flag] != 0;
+            // Main effect 3 keeps the base hue even in automatic mode.
+            if (automatic && (!main || lights[start] != 3))
+                return new[] { "#FF674B", "#FF995B", "#FFD65E", "#A2E25F", "#58E8BD",
+                               "#52DBFF", "#5885FF", "#9B73F0", "#DA69EA", "#FF638D" };
+            string colour = UI.Hex(lights, rgb);
+            if (main)
+            {
+                // Firmware uses the hue at the selected level. The slider
+                // controls opacity separately, so don't dim muted RGB twice.
+                var channels = lights.Skip(rgb).Take(3).ToArray();
+                int peak = channels.Max();
+                if (peak > 0)
+                    colour = UI.Hex(channels.Select(c => (byte)(c * 255 / peak)).ToArray(), 0);
+                else if (automatic)
+                    colour = "#FFFFFF";
+            }
+            return Enumerable.Repeat(colour, 10).ToArray();
+        }
+
         void DrawLighting()
         {
             UI.At(body, UI.Text("灯光   /   " + Mapping.Modes[board.Mode], 20, UI.Ink, true), 0, 5);
@@ -90,26 +113,24 @@ namespace KickDesk
                 return;
             }
             UI.At(right, UI.Text("灯光颜色", 19, UI.Ink, true), 24, 19);
-            bool rainbow = colors[flag] != 0;
+            bool automatic = colors[flag] != 0;
+            var swatches = LightSwatches(colors, a, main);
             var bar = UI.At(right, UI.Box(UI.Ink, 13), 24, 66, 374, 107);
             var sample = new Canvas();
             bar.Child = sample;
             updateSwatch = () =>
             {
                 sample.Children.Clear();
-                for (int i = 0; i < 10; i++)
+                for (int i = 0; i < swatches.Length; i++)
                 {
-                    var s = UI.Box(rainbow ? new[] {
-                        "#FF674B", "#FF995B", "#FFD65E", "#A2E25F", "#58E8BD", "#52DBFF", "#5885FF", "#9B73F0",
-                            "#DA69EA", "#FF638D"
-                    }[i] : UI.Hex(colors, rgb), 5);
+                    var s = UI.Box(swatches[i], 5);
                     s.Opacity = colors[a + 1] / 100.0;
                     UI.At(sample, s, 21 + i * 34, 26, 26, 54);
                 }
             };
             updateSwatch();
             var colorRow = UI.At(right, new Canvas(), 24, 194, 374, 40);
-            UI.Segments(colorRow, 0, 0, 374, new[] { "RGB 自动配色", "自定义单色" }, rainbow ? 0 : 1, i => {
+            UI.Segments(colorRow, 0, 0, 374, new[] { "RGB 自动配色", "自定义单色" }, automatic ? 0 : 1, i => {
                 colors[flag] = (byte)(1 - i);
                 message = "";
                 Draw();
@@ -132,7 +153,7 @@ namespace KickDesk
             {
                 string hex = palette[i];
                 var b = UI.Btn("", () => select(UI.B(hex).Color), hex, UI.Ink,
-                               hex == UI.Hex(colors, rgb) && !rainbow ? UI.Ink : UI.Line);
+                               hex == UI.Hex(colors, rgb) && !automatic ? UI.Ink : UI.Line);
                 UI.Tip(b, hex);
                 UI.At(right, b, 24 + i % 6 * 64, 255 + i / 6 * 54, 53, 43).IsEnabled = canColor;
             }
@@ -147,9 +168,11 @@ namespace KickDesk
                     Draw();
                 }), 255, 371, 143, 42);
             }
-            UI.At(right,
-                  UI.Text(!canColor ? "该灯效使用内置配色。" : "固件可能会随亮度调整 RGB 数值。", 13, UI.Muted), 24,
-                  431);
+            string tip = !canColor ? "该灯效使用内置配色，亮度可单独调节。"
+                         : !automatic ? "使用所选颜色，亮度由左侧滑块控制。"
+                         : main && colors[a] == 3 ? "常亮保留当前颜色。选择「波浪」可看到多色变化。"
+                         : "键盘根据灯效自动配色，亮度由左侧滑块控制。";
+            UI.At(right, UI.Text(tip, 13, UI.Muted), 24, 431);
         }
     }
 }

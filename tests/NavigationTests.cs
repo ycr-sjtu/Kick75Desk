@@ -152,6 +152,16 @@ namespace KickDesk
                 click("常亮");
                 Assert(count("自定义单色") == 1 && count("RGB 自动配色") == 1,
                        "global colour controls return for a built-in effect");
+                click("自定义单色");
+                new byte[] { 64, 184, 255 }.CopyTo(view.draft.Lights, offset + 6);
+                click("RGB 自动配色");
+                Assert(view.draft.Lights[offset + 4] == 1 && view.draft.Lights[offset + 1] == 50 &&
+                           Desktop.LightSwatches(view.draft.Lights, offset, true).All(s => s == "#40B8FF"),
+                       "automatic static effect previews the base colour at the original brightness");
+                click("波浪");
+                Assert(Desktop.LightSwatches(view.draft.Lights, offset, true).Distinct().Count() > 1,
+                       "automatic wave has a multicolour preview");
+                click("常亮");
                 click("逐键灯");
                 Assert(view.draft.PixelMode < 0 && view.draft.Pixels.SequenceEqual(colors),
                        "built-in effect keeps palette for reuse");
